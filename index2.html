@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buhatan National High School - Enhanced Portal</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;       
+            --secondary: #eab308;     
+            --bg-light: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --success: #16a34a;
+            --border: #cbd5e1;
+            --danger: #dc2626;
+            --warning: #ea580c;
+            --info: #0284c7;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; }
+
+        .role-nav { display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #e2e8f0; padding: 0.35rem; border-radius: 8px; }
+        .role-btn { padding: 0.5rem 1.25rem; border: none; background: transparent; cursor: pointer; font-weight: 600; color: var(--text-muted); border-radius: 6px; transition: all 0.2s; }
+        .role-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        .portal-card { background: var(--surface); width: 100%; max-width: 460px; padding: 2.5rem 2rem; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); border-top: 5px solid var(--primary); }
+        .school-header { text-align: center; margin-bottom: 1.5rem; }
+        .school-logo-placeholder { width: 70px; height: 70px; background: linear-gradient(135deg, var(--primary), #3b82f6); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: bold; margin: 0 auto 1rem; border: 3px solid var(--secondary); }
+        .school-header h1 { font-size: 1.3rem; color: var(--primary); font-weight: 700; }
+        .school-header p { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .form-group { margin-bottom: 1.15rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--text-main); }
+        input, select, textarea { width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; outline: none; background: var(--surface); color: var(--text-main); }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); }
+
+        .error-message { color: var(--danger); font-size: 0.85rem; margin-top: 0.4rem; display: none; font-weight: 500; }
+        .success-message { color: var(--success); font-size: 0.85rem; margin-top: 0.4rem; display: none; font-weight: 500; }
+        .btn-submit { width: 100%; padding: 0.85rem; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.5rem; }
+        .btn-submit:hover { background: #172554; }
+        .toggle-form-link { text-align: center; margin-top: 1.25rem; font-size: 0.875rem; color: var(--text-muted); }
+        .toggle-form-link a { color: var(--primary); text-decoration: none; font-weight: 600; cursor: pointer; }
+
+        .dashboard-view { display: none; background: var(--surface); width: 100%; max-width: 1250px; padding: 2.5rem; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); border-left: 6px solid var(--primary); }
+        .dash-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+        .dash-header h2 { color: var(--primary); font-size: 1.4rem; }
+        .btn-logout { padding: 0.5rem 1rem; background: #f1f5f9; color: var(--text-muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-weight: 500; }
+        
+        .grid-split { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+        @media (min-width: 900px) { .grid-split { grid-template-columns: 1fr 1.25fr; } }
+        .panel-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; height: fit-content; margin-bottom: 1.5rem; }
+        .panel-box h3 { margin-bottom: 1.2rem; color: var(--primary); font-size: 1.1rem; border-bottom: 1px dashed var(--border); padding-bottom: 0.5rem; }
+
+        .summary-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+        .summary-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .summary-card .num { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+        .summary-card .label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-top: 0.2rem; font-weight: 600; }
+
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 1rem; }
+        th, td { padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem; border-bottom: 1px solid #edf2f7; }
+        th { background-color: #edf2f7; color: var(--text-main); font-weight: 600; }
+
+        .action-container { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+        .btn-mini { margin:0; padding:0.35rem 0.65rem; font-size:0.75rem; font-weight:600; border-radius:6px; width:auto; }
+
+        .log-item { background: #fff; padding: 0.85rem; border-radius: 8px; border-left: 4px solid var(--warning); margin-bottom: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .chat-msg { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.85rem; font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .chat-msg.student-sent { border-left: 4px solid var(--info); }
+
+        .profile-img-container { width: 120px; height: 120px; border: 2px dashed var(--border); border-radius: 8px; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f1f5f9; position: relative; }
+        .profile-img-container img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-grid-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .full-width-field { grid-column: span 2; }
+        .concern-badge { display: inline-block; padding: 0.2rem 0.5rem; font-size: 0.7rem; font-weight: bold; border-radius: 4px; color: white; margin-bottom: 0.25rem; }
+        
+        .action-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.5rem; border-radius: 6px; margin-top: 0.5rem; font-size: 0.8rem; color: #166534; }
+        .download-link { display: inline-flex; align-items: center; color: var(--info); font-weight: bold; text-decoration: none; margin-top: 0.25rem; cursor: pointer; font-size:0.8rem; }
+        .download-link:hover { text-decoration: underline; }
+        
+        .system-footer { margin-top: 2.5rem; padding: 1.2rem; border-top: 1px solid var(--border); width: 100%; max-width: 1250px; text-align: center; color: var(--text-muted); font-size: 0.8rem; font-weight: 500; }
+        .footer-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: var(--primary); color: white; border-radius: 4px; font-weight: bold; font-size: 0.7rem; margin-right: 0.4rem; }
+    </style>
+</head>
+<body>
+
+    <div class="role-nav" id="roleNavigation">
+        <button class="role-btn active" id="btnStudentRole" onclick="switchRole('student')">Student Portal</button>
+        <button class="role-btn" id="btnTeacherRole" onclick="switchRole('teacher')">Teacher Portal</button>
+    </div>
+
+    <div class="portal-card" id="studentLoginBlock">
+        <div class="school-header">
+            <div class="school-logo-placeholder">BNHS</div>
+            <h1>Buhatan National High School</h1>
+            <p>Learner Information Portal</p>
+        </div>
+        <form onsubmit="handleStudentLogin(event)">
+            <div class="form-group">
+                <label for="studentLrn">Learner Reference Number (LRN)</label>
+                <input type="text" id="studentLrn" placeholder="Enter 12-digit LRN" maxlength="12" required>
+            </div>
+            <div class="form-group">
+                <label for="studentPassword">Password</label>
+                <input type="password" id="studentPassword" placeholder="••••••••" required>
+                <div class="error-message" id="studentLoginError">Access Denied. Verification failed.</div>
+            </div>
+            <button type="submit" class="btn-submit">Sign In as Student</button>
+        </form>
+    </div>
+
+    <div class="portal-card" id="teacherLoginBlock" style="display: none;">
+        <div class="school-header">
+            <div class="school-logo-placeholder">FACULTY</div>
+            <h1>Teacher Portal</h1>
+            <p>Authentication Terminal</p>
+        </div>
+        <form onsubmit="handleTeacherLogin(event)">
+            <div class="form-group">
+                <label for="teacherCodeInput">Design Name or Class Code</label>
+                <input type="text" id="teacherCodeInput" placeholder="e.g. GRADE7_GOLD" required>
+            </div>
+            <div class="form-group">
+                <label for="teacherPasswordInput">Password</label>
+                <input type="password" id="teacherPasswordInput" placeholder="••••••••" required>
+                <div class="error-message" id="teacherLoginError">Invalid Credentials.</div>
+            </div>
+            <button type="submit" class="btn-submit">Secure Log In</button>
+        </form>
+        <div class="toggle-form-link">New Class? <a onclick="showTeacherForm('signup')">Create Teacher Account</a></div>
+    </div>
+
+    <div class="portal-card" id="teacherSignupBlock" style="display: none;">
+        <div class="school-header">
+            <div class="school-logo-placeholder">BNHS</div>
+            <h1>Faculty Setup</h1>
+            <p>Register Advisership Identity</p>
+        </div>
+        <form onsubmit="handleTeacherSignup(event)">
+            <div class="form-group">
+                <label for="newTeacherName">Teacher Full Name</label>
+                <input type="text" id="newTeacherName" placeholder="e.g. Mrs. Cruz" required>
+            </div>
+            <div class="form-group">
+                <label for="newTeacherCode">Design Name / Class Code</label>
+                <input type="text" id="newTeacherCode" placeholder="e.g. GRADE7_GOLD" required>
+            </div>
+            <div class="form-group">
+                <label for="newTeacherPassword">Password</label>
+                <input type="password" id="newTeacherPassword" minlength="6" required>
+            </div>
+            <div class="success-message" id="teacherSignupSuccess">Account created successfully!</div>
+            <button type="submit" class="btn-submit">Initialize Faculty Profile</button>
+        </form>
+        <div class="toggle-form-link">Already registered? <a onclick="showTeacherForm('login')">Return to Log In</a></div>
+    </div>
+
+    <div class="dashboard-view" id="studentDashboard">
+        <div class="dash-header">
+            <div>
+                <h2 id="displayStudentName">Welcome, Learner!</h2>
+                <p>LRN Profile: <span id="displayStudentLrn" style="font-weight:600;"></span> | Class Code: <span id="displayStudentClass" style="color:var(--secondary); font-weight:bold;"></span></p>
+            </div>
+            <button class="btn-logout" onclick="handleLogout()">Exit Portal</button>
+        </div>
+
+        <div class="grid-split">
+            <div>
+                <div class="panel-box">
+                    <h3 id="currentSummaryMonthLabel">Records Breakdown (This Month)</h3>
+                    <div class="summary-row">
+                        <div class="summary-card">
+                            <div class="num" id="cntExcused">0</div>
+                            <div class="label">Excused Abs.</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="num" id="cntUnexcused">0</div>
+                            <div class="label">Unexcused Abs.</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="num" id="cntCutting">0</div>
+                            <div class="label">Class Cutting</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="num" id="cntLate">0</div>
+                            <div class="label">Lateness</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-box">
+                    <h3>Security Management</h3>
+                    <form onsubmit="handleStudentChangePassword(event)">
+                        <div class="form-group">
+                            <label>Update Portal Password</label>
+                            <input type="password" id="studentNewPassword" placeholder="Enter new access password" minlength="4" required>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background: var(--primary); margin:0;">Save Security Settings</button>
+                    </form>
+                </div>
+
+                <div class="panel-box">
+                    <h3>Personal Profiling Details</h3>
+                    <div class="profile-img-container">
+                        <img id="avatarPreview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/></svg>" alt="Profile Portrait">
+                    </div>
+                    <div class="form-group">
+                        <label style="text-align: center; cursor: pointer; color: var(--primary);">
+                            📷 Upload Student Photo
+                            <input type="file" id="studentPhotoUpload" accept="image/*" style="display:none;" onchange="previewAndSaveImage(this)">
+                        </label>
+                    </div>
+                    <form id="studentProfileForm" onsubmit="saveStudentProfile(event)">
+                        <div class="profile-grid-fields">
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input type="number" id="profileAge">
+                            </div>
+                            <div class="form-group">
+                                <label>Birthday</label>
+                                <input type="date" id="profileBirthday">
+                            </div>
+                            <div class="form-group full-width-field">
+                                <label>Complete Home Address</label>
+                                <input type="text" id="profileAddress">
+                            </div>
+                            <div class="form-group">
+                                <label>Mother's Full Name</label>
+                                <input type="text" id="profileMother">
+                            </div>
+                            <div class="form-group">
+                                <label>Mother's CP Number</label>
+                                <input type="text" id="profileMotherCp">
+                            </div>
+                            <div class="form-group">
+                                <label>Father's Full Name</label>
+                                <input type="text" id="profileFather">
+                            </div>
+                            <div class="form-group">
+                                <label>Father's CP Number</label>
+                                <input type="text" id="profileFatherCp">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background: var(--success); margin-top: 1rem;">Update Profiling Sheet</button>
+                    </form>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel-box">
+                    <h3>Contact Adviser / Send Note</h3>
+                    <form onsubmit="handleSendStudentMessage(event)">
+                        <div class="form-group">
+                            <textarea id="studentMsgText" rows="3" placeholder="Type your concerns here..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background: var(--info); margin: 0;">Send Message to Adviser</button>
+                    </form>
+                    <div id="studentChatHistoryLog" style="max-height: 150px; overflow-y: auto; margin-top: 1rem; border-top: 1px dashed var(--border); padding-top: 0.75rem;"></div>
+                </div>
+
+                <div class="panel-box">
+                    <h3>Adviser Concerns & Behavioral Tracking Log</h3>
+                    <div id="studentConcernsDisplayList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-view" id="teacherDashboard">
+        <div class="dash-header">
+            <div>
+                <h2 id="displayTeacherTitle">Teacher Workspace Terminal</h2>
+                <p>Active Section Layout Handle: <span id="displayTeacherClassCode" style="font-weight:bold; color:var(--primary);"></span></p>
+            </div>
+            <button class="btn-logout" onclick="handleLogout()">Secure Terminate</button>
+        </div>
+
+        <div class="panel-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                <h3>Class Performance & Action Log Summary Matrix</h3>
+                <button class="btn-submit btn-mini" style="background: var(--success);" onclick="exportPerformanceToCSV()">📥 Download Performance Summary Report (CSV)</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>LRN</th>
+                            <th>Excused Abs</th>
+                            <th>Unexcused Abs</th>
+                            <th>Class Cutting</th>
+                            <th>Lateness</th>
+                            <th>Total Logged Logs</th>
+                            <th>Resolved Actions Recorded</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherSummaryMatrixRoster"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="grid-split">
+            <div>
+                <div class="panel-box">
+                    <h3>Enroll New Learner Profile</h3>
+                    <form onsubmit="handleEnrollStudent(event)">
+                        <div class="form-group">
+                            <label>12-Digit LRN</label>
+                            <input type="text" id="enrollLrn" maxlength="12" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Learner Full Name</label>
+                            <input type="text" id="enrollName" placeholder="Last Name, First Name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Assign Account Access Password</label>
+                            <input type="text" id="enrollPassword" value="123456" required>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background:var(--success);">Register Profile Entity</button>
+                    </form>
+                </div>
+
+                <div class="panel-box" id="concernLoggingBox" style="display: none;">
+                    <h3>Log Tracker/Infraction Note: <span id="concernTargetName" style="color:var(--warning);"></span></h3>
+                    <form onsubmit="handleLogConcern(event)">
+                        <div class="form-group">
+                            <label for="concernType">Behavior/Concern Matrix Flag</label>
+                            <select id="concernType" onchange="toggleConcernFields(this.value)">
+                                <option value="Absent Excuse">Absent (With Excuse Letter)</option>
+                                <option value="Absent No Excuse">Absent Without Excuse Letter</option>
+                                <option value="Escape">Escape Class Cutting</option>
+                                <option value="Late">Late Arrival Registration</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="groupExcuseReason">
+                            <label>Reason stated in Excuse Letter</label>
+                            <input type="text" id="concernExcuseReason" placeholder="e.g., Medical Fever/Family Emergency">
+                        </div>
+                        <div class="form-group" id="groupEscapeDetails" style="display:none;">
+                            <label>Time & Subject Escaped</label>
+                            <input type="text" id="concernEscapeDetails" placeholder="e.g., 2:30 PM during Mathematics">
+                        </div>
+                        <div class="form-group" id="groupLateTime" style="display:none;">
+                            <label>Arrival Time Timestamp</label>
+                            <input type="text" id="concernLateTime" placeholder="e.g., 8:15 AM">
+                        </div>
+                        <button type="submit" class="btn-submit" style="background: var(--warning)">Commit Observation Log</button>
+                    </form>
+                </div>
+
+                <div class="panel-box" id="actionRemarkLoggingBox" style="display:none;">
+                    <h3>Record Action Taken & Upload Proof Documents</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem;">Target Case Index: <span id="actionTargetIndex" style="font-weight:bold;"></span> (<span id="actionTargetStudentName"></span>)</p>
+                    <form onsubmit="handleSaveActionTaken(event)">
+                        <div class="form-group">
+                            <label>Remark / Intervention Description</label>
+                            <textarea id="actionRemarkText" rows="3" placeholder="e.g., Conducted Home Visitation / Guidance Referral counseling..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Upload Supporting Evidence/Proof Document (PDF, Image, Doc)</label>
+                            <input type="file" id="actionFileProof" onchange="processActionFile(this)">
+                        </div>
+                        <button type="submit" class="btn-submit" style="background: var(--success);">Save Resolution Action Sheet</button>
+                    </form>
+                </div>
+
+                <div class="panel-box">
+                    <h3>Student Messages Inbox</h3>
+                    <div id="teacherInboxContainer" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel-box">
+                    <h3>Class Roster & Credentials Management</h3>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Identity LRN</th>
+                                    <th>Student Identity Name</th>
+                                    <th>Action Panel Options</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentRosterTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel-box" id="teacherSelectedStudentConcernsListPanel" style="display:none;">
+                    <h3>Historical Timeline & Remediation Logs: <span id="historyRosterViewName" style="color:var(--primary);"></span></h3>
+                    <div id="teacherRosterConcernsContainer" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="system-footer">
+        <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 0.35rem;">
+            <span class="footer-badge">JLM</span>
+            <span>System Icon Design by <strong>Joven L. Mariño</strong></span>
+        </div>
+        <div>System Date Matrix Anchor: <strong>June 25, 2026</strong></div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, get, child, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // Verified Configuration for buhatan-portal Realtime Database
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY_HERE",
+            authDomain: "buhatan-portal.firebaseapp.com",
+            databaseURL: "https://buhatan-portal-default-rtdb.firebaseio.com/",
+            projectId: "buhatan-portal",
+            storageBucket: "buhatan-portal.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID_HERE",
+            appId: "YOUR_APP_ID_HERE"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Global memory caches mirrored automatically with Firebase
+        let cachedFacultyDb = {};
+        let cachedLearnersRoster = {};
+
+        // Keep local memory nodes real-time synchronized with cloud references
+        onValue(ref(db, 'bnhs_faculty_db'), (snapshot) => {
+            cachedFacultyDb = snapshot.val() || {};
+        });
+
+        onValue(ref(db, 'master_enrolled_learners'), (snapshot) => {
+            cachedLearnersRoster = snapshot.val() || {};
+            // Re-render UI environments dynamically if a dashboard session is active
+            if (loggedInTeacherCode) {
+                renderRosterTable();
+                renderTeacherInbox();
+                renderSummaryMatrixTable();
+                
+                const openHistoryLrn = document.getElementById('historyRosterViewName')?.textContent;
+                if (openHistoryLrn) {
+                    for (const [lrn, data] of Object.entries(cachedLearnersRoster)) {
+                        if (data.studentName === openHistoryLrn && lrn === activeLoggingLrn) {
+                            renderTeacherStudentConcernsTimeline(data.concerns || []);
+                        }
+                    }
+                }
+            }
+            if (currentStudentLrn && cachedLearnersRoster[currentStudentLrn]) {
+                const sData = cachedLearnersRoster[currentStudentLrn];
+                calculateMonthlySummary(sData.concerns || []);
+                renderStudentConcerns(sData.concerns || []);
+                renderStudentChatLog(sData.messages || []);
+            }
+        });
+
+        // Expose modified system wrapper utilities safely to legacy functions
+        window.getBackendData = function(key) {
+            if (key === 'bnhs_faculty_db') return cachedFacultyDb;
+            if (key === 'master_enrolled_learners') return cachedLearnersRoster;
+            return {};
+        };
+
+        window.setBackendData = function(key, obj) {
+            set(ref(db, key), obj);
+        };
+    </script>
+
+    <script>
+        let appStateRole = 'student';
+        let loggedInTeacherCode = '';
+        let activeLoggingLrn = '';
+        let currentStudentLrn = '';
+        let activeActionLrn = '';
+        let activeActionIndex = -1;
+        let serializedActionFile = "";
+        let serializedActionFileName = "";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            ['studentLrn', 'enrollLrn'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    el.addEventListener('input', function() {
+                        this.value = this.value.replace(/[^0-9]/g, '');
+                    });
+                }
+            });
+        });
+
+        function switchRole(role) {
+            appStateRole = role;
+            document.getElementById('btnStudentRole').classList.toggle('active', role === 'student');
+            document.getElementById('btnTeacherRole').classList.toggle('active', role === 'teacher');
+            handleLogout();
+        }
+
+        function showTeacherForm(mode) {
+            document.getElementById('teacherLoginBlock').style.display = mode === 'login' ? 'block' : 'none';
+            document.getElementById('teacherSignupBlock').style.display = mode === 'signup' ? 'block' : 'none';
+            document.getElementById('teacherLoginError').style.display = 'none';
+        }
+
+        function handleTeacherSignup(event) {
+            event.preventDefault();
+            const name = document.getElementById('newTeacherName').value;
+            const code = document.getElementById('newTeacherCode').value.trim().toUpperCase();
+            const pass = document.getElementById('newTeacherPassword').value;
+
+            let teachers = getBackendData('bnhs_faculty_db');
+            teachers[code] = { name: name, password: pass };
+            setBackendData('bnhs_faculty_db', teachers);
+
+            document.getElementById('teacherSignupSuccess').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('teacherSignupSuccess').style.display = 'none';
+                document.getElementById('teacherSignupBlock').style.display = 'none';
+                executeTeacherLoginSession(code);
+            }, 1000);
+        }
+
+        function handleTeacherLogin(event) {
+            event.preventDefault();
+            const code = document.getElementById('teacherCodeInput').value.trim().toUpperCase();
+            const pass = document.getElementById('teacherPasswordInput').value;
+            const err = document.getElementById('teacherLoginError');
+
+            let teachers = getBackendData('bnhs_faculty_db');
+            if (teachers[code] && teachers[code].password === pass) {
+                err.style.display = 'none';
+                executeTeacherLoginSession(code);
+            } else { err.style.display = 'block'; }
+        }
+
+        function executeTeacherLoginSession(code) {
+            loggedInTeacherCode = code;
+            let teachers = getBackendData('bnhs_faculty_db');
+            document.getElementById('teacherLoginBlock').style.display = 'none';
+            document.getElementById('roleNavigation').style.display = 'none';
+            document.getElementById('teacherDashboard').style.display = 'block';
+            document.getElementById('displayTeacherTitle').textContent = "Adviser Workspace: " + teachers[code].name;
+            document.getElementById('displayTeacherClassCode').textContent = code;
+            renderRosterTable();
+            renderTeacherInbox();
+            renderSummaryMatrixTable();
+        }
+
+        function handleEnrollStudent(event) {
+            event.preventDefault();
+            const lrn = document.getElementById('enrollLrn').value;
+            const name = document.getElementById('enrollName').value;
+            const pass = document.getElementById('enrollPassword').value;
+
+            if (lrn.length !== 12) { alert("LRN must be exactly 12 digits."); return; }
+
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            masterStudentRoster[lrn] = {
+                studentName: name, password: pass, assignedClassCode: loggedInTeacherCode,
+                age: '', birthday: '', address: '', mother: '', motherCp: '', father: '', fatherCp: '', photo: '',
+                concerns: [], messages: []
+            };
+
+            setBackendData('master_enrolled_learners', masterStudentRoster);
+            document.getElementById('enrollLrn').value = '';
+            document.getElementById('enrollName').value = '';
+            document.getElementById('enrollPassword').value = '123456';
+            renderRosterTable();
+            renderSummaryMatrixTable();
+        }
+
+        function handleRemoveStudent(lrn, name) {
+            if (confirm(`Are you sure you want to remove ${name} from your section roster list?`)) {
+                let masterStudentRoster = getBackendData('master_enrolled_learners');
+                if (masterStudentRoster[lrn]) {
+                    delete masterStudentRoster[lrn];
+                    setBackendData('master_enrolled_learners', masterStudentRoster);
+                    
+                    if (activeLoggingLrn === lrn) {
+                        document.getElementById('concernLoggingBox').style.display = 'none';
+                    }
+                    document.getElementById('teacherSelectedStudentConcernsListPanel').style.display = 'none';
+                    renderRosterTable();
+                    renderTeacherInbox();
+                    renderSummaryMatrixTable();
+                }
+            }
+        }
+
+        function handleResetStudentPassword(lrn, name) {
+            const newPass = prompt(`Enter new password configuration reset for student: ${name}`, "123456");
+            if (newPass !== null) {
+                let masterStudentRoster = getBackendData('master_enrolled_learners');
+                if (masterStudentRoster[lrn]) {
+                    masterStudentRoster[lrn].password = newPass;
+                    setBackendData('master_enrolled_learners', masterStudentRoster);
+                    alert(`Password reset successfully initialized for ${name}.`);
+                }
+            }
+        }
+
+        function renderRosterTable() {
+            const tBody = document.getElementById('studentRosterTableBody');
+            if (!tBody) return;
+            tBody.innerHTML = '';
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            let counter = 0;
+
+            for (const [lrn, data] of Object.entries(masterStudentRoster)) {
+                if (data.assignedClassCode === loggedInTeacherCode) {
+                    counter++;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td style="font-weight:600; color:var(--primary);">${lrn}</td>
+                        <td><strong>${data.studentName}</strong></td>
+                        <td>
+                            <div class="action-container">
+                                <button class="btn-submit btn-mini" style="background:var(--primary);" onclick="loadStudentConcernsInTeacherPanel('${lrn}')">View Logs</button>
+                                <button class="btn-submit btn-mini" style="background:var(--warning);" onclick="openConcernLogger('${lrn}', '${data.studentName}')">+ Log Tracker</button>
+                                <button class="btn-submit btn-mini" style="background:var(--info);" onclick="handleResetStudentPassword('${lrn}', '${data.studentName}')">Reset PW</button>
+                                <button class="btn-submit btn-mini" style="background:var(--danger);" onclick="handleRemoveStudent('${lrn}', '${data.studentName}')">Remove</button>
+                            </div>
+                        </td>
+                    `;
+                    tBody.appendChild(row);
+                }
+            }
+            if(counter === 0) {
+                tBody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--text-muted)">No learners enrolled under this section yet.</td></tr>`;
+            }
+        }
+
+        function renderSummaryMatrixTable() {
+            const tBody = document.getElementById('teacherSummaryMatrixRoster');
+            if(!tBody) return;
+            tBody.innerHTML = '';
+
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            let counter = 0;
+
+            for (const [lrn, data] of Object.entries(masterStudentRoster)) {
+                if (data.assignedClassCode === loggedInTeacherCode) {
+                    counter++;
+                    let ex = 0, un = 0, esc = 0, lt = 0, solved = 0;
+                    let concerns = data.concerns || [];
+                    
+                    concerns.forEach(c => {
+                        if (c.type === 'Absent Excuse') ex++;
+                        else if (c.type === 'Absent No Excuse') un++;
+                        else if (c.type === 'Escape') esc++;
+                        else if (c.type === 'Late') lt++;
+                        if (c.actionTaken) solved++;
+                    });
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${data.studentName}</strong></td>
+                        <td>${lrn}</td>
+                        <td style="text-align:center;">${ex}</td>
+                        <td style="text-align:center;">${un}</td>
+                        <td style="text-align:center; color:var(--danger); font-weight:bold;">${esc}</td>
+                        <td style="text-align:center;">${lt}</td>
+                        <td style="text-align:center; font-weight:bold; background:#f1f5f9;">${concerns.length}</td>
+                        <td style="text-align:center; color:var(--success); font-weight:bold;">${solved} / ${concerns.length}</td>
+                    `;
+                    tBody.appendChild(row);
+                }
+            }
+
+            if(counter === 0) {
+                tBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted)">No metrics analytics available. Matrix empty.</td></tr>`;
+            }
+        }
+
+        function exportPerformanceToCSV() {
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            let csvRows = [];
+            csvRows.push(["Student Name", "LRN", "Excused Absences", "Unexcused Absences", "Class Cutting Escapes", "Lateness Records", "Total Tracks logged", "Actions Resolved Status"]);
+
+            for (const [lrn, data] of Object.entries(masterStudentRoster)) {
+                if (data.assignedClassCode === loggedInTeacherCode) {
+                    let ex = 0, un = 0, esc = 0, lt = 0, solved = 0;
+                    let concerns = data.concerns || [];
+                    concerns.forEach(c => {
+                        if (c.type === 'Absent Excuse') ex++;
+                        else if (c.type === 'Absent No Excuse') un++;
+                        else if (c.type === 'Escape') esc++;
+                        else if (c.type === 'Late') lt++;
+                        if (c.actionTaken) solved++;
+                    });
+                    csvRows.push([`"${data.studentName}"`, lrn, ex, un, esc, lt, concerns.length, `"${solved} resolved out of ${concerns.length}"`]);
+                }
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8," + csvRows.map(e => e.join(",")).join("\n");
+            let encodedUri = encodeURI(csvContent);
+            let link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Class_Performance_Report_${loggedInTeacherCode}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function loadStudentConcernsInTeacherPanel(lrn) {
+            activeLoggingLrn = lrn;
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            const data = masterStudentRoster[lrn];
+            if(!data) return;
+
+            document.getElementById('teacherSelectedStudentConcernsListPanel').style.display = 'block';
+            document.getElementById('historyRosterViewName').textContent = data.studentName;
+            renderTeacherStudentConcernsTimeline(data.concerns || []);
+        }
+
+        function renderTeacherStudentConcernsTimeline(concerns) {
+            const container = document.getElementById('teacherRosterConcernsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if(concerns.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted); font-size:0.85rem;">No infraction logs recorded for this student.</p>`;
+                return;
+            }
+
+            concerns.forEach((item, index) => {
+                let color = "var(--danger)";
+                if(item.type === 'Late') color = "var(--secondary)";
+                if(item.type === 'Absent Excuse') color = "var(--success)";
+
+                let actionBlockHtml = "";
+                if(item.actionTaken) {
+                    actionBlockHtml = `
+                        <div class="action-box">
+                            <strong>Action Matrix Taken:</strong> ${item.actionTaken}
+                            ${item.proofFileName ? `<br><span class="download-link" onclick="downloadBase64File('${item.proofFileSrc}', '${item.proofFileName}')">💾 Download Evidence Document: ${item.proofFileName}</span>` : ''}
+                        </div>
+                    `;
+                } else {
+                    actionBlockHtml = `
+                        <button class="btn-submit btn-mini" style="background:var(--info); margin-top:0.5rem;" onclick="openActionTakenModal('${activeLoggingLrn}', ${index})">✍️ Record Remedial Action Taken / Upload Proof</button>
+                    `;
+                }
+
+                const div = document.createElement('div');
+                div.className = 'log-item';
+                div.style.borderColor = color;
+                div.innerHTML = `
+                    <div>
+                        <span class="concern-badge" style="background:${color};">${item.type.toUpperCase()}</span>
+                        <span style="font-size:0.75rem; color:var(--text-muted); float:right;">${item.date}</span>
+                    </div>
+                    <p style="font-weight:500; font-size:0.85rem;">${item.details}</p>
+                    ${actionBlockHtml}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function openActionTakenModal(lrn, index) {
+            activeActionLrn = lrn;
+            activeActionIndex = index;
+            serializedActionFile = "";
+            serializedActionFileName = "";
+            
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            document.getElementById('actionRemarkLoggingBox').style.display = 'block';
+            document.getElementById('actionTargetIndex').textContent = `Record #${index + 1}`;
+            document.getElementById('actionTargetStudentName').textContent = masterStudentRoster[lrn].studentName;
+            document.getElementById('actionRemarkText').value = '';
+            document.getElementById('actionFileProof').value = '';
+        }
+
+        function processActionFile(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                serializedActionFileName = file.name;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    serializedActionFile = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleSaveActionTaken(event) {
+            event.preventDefault();
+            const remark = document.getElementById('actionRemarkText').value.trim();
+
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            if (masterStudentRoster[activeActionLrn] && masterStudentRoster[activeActionLrn].concerns[activeActionIndex]) {
+                
+                masterStudentRoster[activeActionLrn].concerns[activeActionIndex].actionTaken = remark;
+                if(serializedActionFile) {
+                    masterStudentRoster[activeActionLrn].concerns[activeActionIndex].proofFileSrc = serializedActionFile;
+                    masterStudentRoster[activeActionLrn].concerns[activeActionIndex].proofFileName = serializedActionFileName;
+                }
+
+                setBackendData('master_enrolled_learners', masterStudentRoster);
+                alert('Action execution sheet documented.');
+                document.getElementById('actionRemarkLoggingBox').style.display = 'none';
+                
+                loadStudentConcernsInTeacherPanel(activeActionLrn);
+                renderSummaryMatrixTable();
+            }
+        }
+
+        function downloadBase64File(base64Data, filename) {
+            const link = document.createElement('a');
+            link.href = base64Data;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function openConcernLogger(lrn, name) {
+            activeLoggingLrn = lrn;
+            document.getElementById('concernLoggingBox').style.display = 'block';
+            document.getElementById('concernTargetName').textContent = name;
+        }
+
+        function toggleConcernFields(type) {
+            document.getElementById('groupExcuseReason').style.display = (type === 'Absent Excuse') ? 'block' : 'none';
+            document.getElementById('groupEscapeDetails').style.display = (type === 'Escape') ? 'block' : 'none';
+            document.getElementById('groupLateTime').style.display = (type === 'Late') ? 'block' : 'none';
+        }
+
+        function handleLogConcern(event) {
+            event.preventDefault();
+            const type = document.getElementById('concernType').value;
+            let note = '';
+
+            if (type === 'Absent Excuse') note = "Reason: " + document.getElementById('concernExcuseReason').value;
+            else if (type === 'Absent No Excuse') note = "Unexcused Absence verification pattern recorded.";
+            else if (type === 'Escape') note = "Escaped at: " + document.getElementById('concernEscapeDetails').value;
+            else if (type === 'Late') note = "Arrived at: " + document.getElementById('concernLateTime').value;
+
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            if (masterStudentRoster[activeLoggingLrn]) {
+                if (!masterStudentRoster[activeLoggingLrn].concerns) masterStudentRoster[activeLoggingLrn].concerns = [];
+                
+                masterStudentRoster[activeLoggingLrn].concerns.unshift({
+                    type: type,
+                    details: note,
+                    date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                    actionTaken: '', proofFileSrc: '', proofFileName: ''
+                });
+
+                setBackendData('master_enrolled_learners', masterStudentRoster);
+                alert('Concern logged successfully.');
+                
+                document.getElementById('concernExcuseReason').value = '';
+                document.getElementById('concernEscapeDetails').value = '';
+                document.getElementById('concernLateTime').value = '';
+                document.getElementById('concernLoggingBox').style.display = 'none';
+                
+                if(activeLoggingLrn === document.getElementById('historyRosterViewName').textContent) {
+                    loadStudentConcernsInTeacherPanel(activeLoggingLrn);
+                }
+                renderSummaryMatrixTable();
+            }
+        }
+
+        function handleSendStudentMessage(event) {
+            event.preventDefault();
+            const msgText = document.getElementById('studentMsgText').value.trim();
+            if (!msgText) return;
+
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            if (masterStudentRoster[currentStudentLrn]) {
+                if (!masterStudentRoster[currentStudentLrn].messages) masterStudentRoster[currentStudentLrn].messages = [];
+
+                masterStudentRoster[currentStudentLrn].messages.unshift({
+                    text: msgText,
+                    date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                });
+
+                setBackendData('master_enrolled_learners', masterStudentRoster);
+                document.getElementById('studentMsgText').value = '';
+                renderStudentChatLog(masterStudentRoster[currentStudentLrn].messages);
+                alert('Message sent.');
+            }
+        }
+
+        function renderTeacherInbox() {
+            const inboxContainer = document.getElementById('teacherInboxContainer');
+            if (!inboxContainer) return;
+            inboxContainer.innerHTML = '';
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            let messagesFound = false;
+
+            for (const [lrn, data] of Object.entries(masterStudentRoster)) {
+                if (data.assignedClassCode === loggedInTeacherCode && data.messages && data.messages.length > 0) {
+                    messagesFound = true;
+                    data.messages.forEach(msg => {
+                        const div = document.createElement('div');
+                        div.className = 'chat-msg student-sent';
+                        div.innerHTML = `
+                            <div style="font-weight: bold; color: var(--primary); font-size: 0.8rem; margin-bottom: 0.2rem;">
+                                ${data.studentName} (LRN: ${lrn}) 
+                                <span style="font-weight: normal; color: var(--text-muted); float: right; font-size: 0.75rem;">${msg.date}</span>
+                            </div>
+                            <p style="color: var(--text-main); font-size:0.85rem;">${msg.text}</p>
+                        `;
+                        inboxContainer.appendChild(div);
+                    });
+                }
+            }
+
+            if (!messagesFound) {
+                inboxContainer.innerHTML = `<p style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding: 1rem;">No incoming student notes found.</p>`;
+            }
+        }
+
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            const lrn = document.getElementById('studentLrn').value;
+            const pass = document.getElementById('studentPassword').value;
+            const loginError = document.getElementById('studentLoginError');
+
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            const matchedStudent = masterStudentRoster[lrn];
+
+            if (matchedStudent && matchedStudent.password === pass) {
+                loginError.style.display = 'none';
+                currentStudentLrn = lrn;
+                document.getElementById('studentLoginBlock').style.display = 'none';
+                document.getElementById('roleNavigation').style.display = 'none';
+                document.getElementById('studentDashboard').style.display = 'block';
+
+                document.getElementById('displayStudentName').textContent = "Welcome Back, " + matchedStudent.studentName + "!";
+                document.getElementById('displayStudentLrn').textContent = lrn;
+                document.getElementById('displayStudentClass').textContent = matchedStudent.assignedClassCode;
+
+                document.getElementById('profileAge').value = matchedStudent.age || '';
+                document.getElementById('profileBirthday').value = matchedStudent.birthday || '';
+                document.getElementById('profileAddress').value = matchedStudent.address || '';
+                document.getElementById('profileMother').value = matchedStudent.mother || '';
+                document.getElementById('profileMotherCp').value = matchedStudent.motherCp || '';
+                document.getElementById('profileFather').value = matchedStudent.father || '';
+                document.getElementById('profileFatherCp').value = matchedStudent.fatherCp || '';
+                if (matchedStudent.photo) { document.getElementById('avatarPreview').src = matchedStudent.photo; }
+
+                calculateMonthlySummary(matchedStudent.concerns || []);
+                renderStudentConcerns(matchedStudent.concerns || []);
+                renderStudentChatLog(matchedStudent.messages || []);
+            } else { loginError.style.display = 'block'; }
+        }
+
+        function handleStudentChangePassword(event) {
+            event.preventDefault();
+            const newPass = document.getElementById('studentNewPassword').value;
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            
+            if(masterStudentRoster[currentStudentLrn]) {
+                masterStudentRoster[currentStudentLrn].password = newPass;
+                setBackendData('master_enrolled_learners', masterStudentRoster);
+                document.getElementById('studentNewPassword').value = '';
+                alert('Account database access password updated successfully.');
+            }
+        }
+
+        function calculateMonthlySummary(concerns) {
+            const today = new Date();
+            const currentMonth = today.getMonth() + 1;
+            const currentYear = today.getFullYear();
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            
+            const monthLabel = document.getElementById('currentSummaryMonthLabel');
+            if (monthLabel) {
+                monthLabel.textContent = `Records Breakdown (${monthNames[today.getMonth()]} ${currentYear})`;
+            }
+
+            let excused = 0, unexcused = 0, escape = 0, late = 0;
+            concerns.forEach(item => {
+                if (!item.date) return;
+                const dateParts = item.date.split(' ')[0].split('/');
+                if (dateParts.length === 3) {
+                    if (parseInt(dateParts[0], 10) === currentMonth && parseInt(dateParts[2], 10) === currentYear) {
+                        if (item.type === 'Absent Excuse') excused++;
+                        else if (item.type === 'Absent No Excuse') unexcused++;
+                        else if (item.type === 'Escape') escape++;
+                        else if (item.type === 'Late') late++;
+                    }
+                }
+            });
+
+            if (document.getElementById('cntExcused')) {
+                document.getElementById('cntExcused').textContent = excused;
+                document.getElementById('cntUnexcused').textContent = unexcused;
+                document.getElementById('cntCutting').textContent = escape;
+                document.getElementById('cntLate').textContent = late;
+            }
+        }
+
+        function renderStudentChatLog(messages) {
+            const historyContainer = document.getElementById('studentChatHistoryLog');
+            if (!historyContainer) return;
+            historyContainer.innerHTML = '';
+            if (messages.length === 0) {
+                historyContainer.innerHTML = `<p style="color:var(--text-muted); font-size:0.8rem; text-align:center;">No previous messages sent yet.</p>`;
+                return;
+            }
+            messages.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = 'chat-msg student-sent';
+                div.innerHTML = `
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom: 0.2rem;">Sent: ${msg.date}</div>
+                    <p style="color:var(--text-main); font-size:0.85rem;">${msg.text}</p>
+                `;
+                historyContainer.appendChild(div);
+            });
+        }
+
+        function previewAndSaveImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('avatarPreview').src = e.target.result;
+                    let masterStudentRoster = getBackendData('master_enrolled_learners');
+                    if(masterStudentRoster[currentStudentLrn]) {
+                        masterStudentRoster[currentStudentLrn].photo = e.target.result;
+                        setBackendData('master_enrolled_learners', masterStudentRoster);
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveStudentProfile(event) {
+            event.preventDefault();
+            let masterStudentRoster = getBackendData('master_enrolled_learners');
+            if(masterStudentRoster[currentStudentLrn]) {
+                masterStudentRoster[currentStudentLrn].age = document.getElementById('profileAge').value;
+                masterStudentRoster[currentStudentLrn].birthday = document.getElementById('profileBirthday').value;
+                masterStudentRoster[currentStudentLrn].address = document.getElementById('profileAddress').value;
+                masterStudentRoster[currentStudentLrn].mother = document.getElementById('profileMother').value;
+                masterStudentRoster[currentStudentLrn].motherCp = document.getElementById('profileMotherCp').value;
+                masterStudentRoster[currentStudentLrn].father = document.getElementById('profileFather').value;
+                masterStudentRoster[currentStudentLrn].fatherCp = document.getElementById('profileFatherCp').value;
+
+                setBackendData('master_enrolled_learners', masterStudentRoster);
+                alert('Personal profiling sheet updated.');
+            }
+        }
+
+        function renderStudentConcerns(concerns) {
+            const listContainer = document.getElementById('studentConcernsDisplayList');
+            if (!listContainer) return;
+            listContainer.innerHTML = '';
+            
+            if(concerns.length === 0) {
+                listContainer.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:2rem;">No tracking notices recorded by your adviser.</p>`;
+                return;
+            }
+
+            concerns.forEach(item => {
+                let color = "var(--danger)";
+                if(item.type === 'Late') color = "var(--secondary)";
+                if(item.type === 'Absent Excuse') color = "var(--success)";
+
+                let resolvedHtml = "";
+                if(item.actionTaken) {
+                    resolvedHtml = `
+                        <div class="action-box">
+                            <strong>Remedial Resolution Action Implemented:</strong> ${item.actionTaken}
+                            ${item.proofFileName ? `<br><span class="download-link" onclick="downloadBase64File('${item.proofFileSrc}', '${item.proofFileName}')">💾 Download Attached Document: ${item.proofFileName}</span>` : ''}
+                        </div>
+                    `;
+                }
+
+                const div = document.createElement('div');
+                div.className = 'log-item';
+                div.style.borderColor = color;
+                div.innerHTML = `
+                    <div>
+                        <span class="concern-badge" style="background:${color};">${item.type.toUpperCase()}</span>
+                        <span style="font-size:0.75rem; color:var(--text-muted); float:right;">${item.date}</span>
+                    </div>
+                    <p style="font-size:0.85rem; font-weight:500;">${item.details}</p>
+                    ${resolvedHtml}
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        function handleLogout() {
+            loggedInTeacherCode = ''; activeLoggingLrn = ''; currentStudentLrn = ''; activeActionLrn = ''; activeActionIndex = -1;
+            document.getElementById('studentLrn').value = ''; document.getElementById('studentPassword').value = '';
+            document.getElementById('teacherCodeInput').value = ''; document.getElementById('teacherPasswordInput').value = '';
+            document.getElementById('studentDashboard').style.display = 'none';
+            document.getElementById('teacherDashboard').style.display = 'none';
+            document.getElementById('roleNavigation').style.display = 'flex';
+            document.getElementById('concernLoggingBox').style.display = 'none';
+            document.getElementById('actionRemarkLoggingBox').style.display = 'none';
+            document.getElementById('teacherSelectedStudentConcernsListPanel').style.display = 'none';
+            document.getElementById('avatarPreview').src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/></svg>";
+            document.getElementById('studentProfileForm').reset();
+            document.getElementById('studentMsgText').value = '';
+
+            if (appStateRole === 'student') {
+                document.getElementById('teacherLoginBlock').style.display = 'none';
+                document.getElementById('teacherSignupBlock').style.display = 'none';
+                document.getElementById('studentLoginBlock').style.display = 'block';
+                document.getElementById('studentLoginError').style.display = 'none';
+            } else {
+                document.getElementById('studentLoginBlock').style.display = 'none';
+                showTeacherForm('login');
+            }
+        }
+    </script>
+</body>
+</html>
